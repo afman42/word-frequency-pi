@@ -5,8 +5,7 @@ const inputDir = process.env.MAKEFUN_INPUT_DIR || '/input';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 fs.mkdirSync(outputDir, { recursive: true });
 
-for (const file of fs.readdirSync(inputDir)) {
-  if (!file.endsWith('.in')) continue;
+function processFile(file) {
   const data = fs.readFileSync(path.join(inputDir, file));
   const size = data.length;
   let capacity = 1024;
@@ -27,7 +26,7 @@ for (const file of fs.readdirSync(inputDir)) {
     if (offset === size) break;
     const start = offset;
     let hash = 2166136261;
-    while (offset < size && data[offset] > 32) {
+    while (data[offset] > 32) {
       hash = Math.imul(hash ^ data[offset], 16777619);
       offset++;
     }
@@ -119,4 +118,8 @@ for (const file of fs.readdirSync(inputDir)) {
     output += data.toString('ascii', start, start + lens[slot]) + ' ' + counts[slot] + '\n';
   }
   fs.writeFileSync(path.join(outputDir, file.slice(0, -3) + '.out'), output);
+}
+
+for (const file of fs.readdirSync(inputDir)) {
+  if (file.endsWith('.in')) processFile(file);
 }
